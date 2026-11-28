@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 
 /* Router IDs are 1..router_count. Index 0 is reserved for "no next hop". */
 #define MAX_ROUTERS 32
@@ -65,4 +66,19 @@ bool topology_update_link(Topology *net, const Event *ev);
 
 bool event_apply(Topology *net, const Event *ev,
                  bool origins[ROUTER_SLOTS]);
+void spf_compute(const Lsdb *local, int source, int n,
+                 Route out[ROUTER_SLOTS]);
+typedef void (*RoundEnd)(unsigned round, const Lsdb db[],
+                         const bool changed[], void *ctx);
+
+bool flood_phase(const Topology *net, Lsdb db[],
+                 const bool origins[], RoundEnd on_round,
+                 void *ctx, Metrics *m, FILE *trace);
+void metrics_observe(Metrics *m, unsigned round,
+                     bool lsdb_ready, unsigned correct,
+                     unsigned checked);
+
+bool metrics_write(FILE *out, const char *scenario,
+                   const char *phase, const Metrics *m,
+                   unsigned correct, unsigned checked);
 #endif
