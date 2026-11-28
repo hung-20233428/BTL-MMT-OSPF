@@ -58,8 +58,11 @@ bool topology_load(const char *path, Topology *out);
 /* Build the origin's LSA from its active local links. Requires a valid
    topology, an origin in 1..router_count and a nonzero sequence. */
 Lsa lsa_originate(const Topology *topology, int origin, uint32_t sequence);
-
 /* Copy a newer LSA into this router's own LSDB. True means content changed. */
 bool lsdb_install(Lsdb *database, const Lsa *incoming);
 
+bool topology_update_link(Topology *net, const Event *ev);
+
+bool event_apply(Topology *net, const Event *ev,
+                 bool origins[ROUTER_SLOTS]);
 #endif
